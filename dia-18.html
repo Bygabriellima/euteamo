@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>Faltam 3 dias, denguinho</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #05060f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #sky {
+    position: fixed; inset: 0; display: block;
+    background:
+      radial-gradient(120% 90% at 50% 100%, #0a1430 0%, #060a1c 45%, #04050e 100%);
+  }
+  .overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: env(safe-area-inset-top, 18px) 20px env(safe-area-inset-bottom, 22px);
+    pointer-events: none; z-index: 5;
+  }
+  .top { text-align: center; margin-top: 6px; }
+  .kicker {
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: #ffd27a; opacity: .9; text-shadow: 0 0 12px rgba(255,180,80,.6);
+  }
+  h1 {
+    font-size: clamp(26px, 8vw, 46px); font-weight: 800; line-height: 1.05;
+    margin-top: 8px;
+    background: linear-gradient(90deg,#ff8ab5,#ffd27a,#8ad2ff,#c99bff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 30px rgba(255,150,200,.25);
+  }
+  .countdown {
+    display: flex; gap: 10px; margin-top: 16px; justify-content: center;
+  }
+  .cd-box {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 8px 12px; min-width: 62px; backdrop-filter: blur(6px);
+    box-shadow: 0 0 24px rgba(120,150,255,.15) inset;
+  }
+  .cd-num { font-size: clamp(20px,6vw,30px); font-weight: 800; line-height: 1;
+    background: linear-gradient(180deg,#fff,#bcd4ff); -webkit-background-clip: text; background-clip:text; color: transparent; }
+  .cd-lab { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .7; margin-top: 5px; }
+  .bottom { text-align: center; max-width: 560px; }
+  .msg { font-size: clamp(14px,4.2vw,18px); line-height: 1.5; color: #eaf0ff; opacity: .92;
+    text-shadow: 0 2px 18px rgba(0,0,0,.7); }
+  .hint {
+    margin-top: 12px; font-size: 13px; color: #ffd27a; opacity: .85;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.45;} 50%{opacity:.95;} }
+  #start {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px; text-align: center;
+    background: radial-gradient(100% 100% at 50% 40%, rgba(10,20,48,.75), rgba(4,5,14,.96));
+    padding: 30px; transition: opacity .8s ease; backdrop-filter: blur(2px);
+  }
+  #start h2 { font-size: clamp(24px,7vw,38px); font-weight: 800;
+    background: linear-gradient(90deg,#ff8ab5,#ffd27a,#8ad2ff);
+    -webkit-background-clip: text; background-clip:text; color: transparent; }
+  #start p { max-width: 340px; line-height: 1.5; color: #dfe6ff; opacity: .9; font-size: 15px; }
+  .btn {
+    pointer-events: auto; margin-top: 6px; padding: 15px 34px; border-radius: 40px; border: none;
+    font-size: 17px; font-weight: 700; color: #1a0e20; cursor: pointer;
+    background: linear-gradient(90deg,#ffd27a,#ff9ac2); letter-spacing: .5px;
+    box-shadow: 0 8px 40px rgba(255,160,200,.5); animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+  .fade-out { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="overlay">
+  <div class="top">
+    <div class="kicker">véspera de festa</div>
+    <h1>Faltam só 3 dias,<br>denguinho!</h1>
+    <div class="countdown" id="cd">
+      <div class="cd-box"><div class="cd-num" id="d">03</div><div class="cd-lab">dias</div></div>
+      <div class="cd-box"><div class="cd-num" id="h">00</div><div class="cd-lab">horas</div></div>
+      <div class="cd-box"><div class="cd-num" id="m">00</div><div class="cd-lab">min</div></div>
+      <div class="cd-box"><div class="cd-num" id="s">00</div><div class="cd-lab">seg</div></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <p class="msg">O céu já tá se arrumando pra te comemorar. Faltam 3 dias pro seu dia, princesa, e eu não consigo esperar. Toca em qualquer canto da tela e solta um fogo pra mim.</p>
+    <p class="hint">toque na tela para lançar fogos</p>
+  </div>
+</div>
+
+<div id="start">
+  <div class="kicker" style="pointer-events:none">18 de julho</div>
+  <h2>Uma festa no céu<br>chamada você</h2>
+  <p>Ainda faltam 3 dias pro seu aniversário, mas a comemoração já vai começar. Encosta aqui e o céu acende.</p>
+  <button class="btn" id="go">acender o céu</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, small = false;
+
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    small = Math.min(W,H) < 520;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var GRAV = 0.045;
+  var rockets = [];
+  var particles = [];
+  var maxParticles = 0;
+
+  function updMax(){ maxParticles = small ? 900 : 2200; }
+  updMax();
+  window.addEventListener('resize', updMax);
+
+  // ---- Web Audio (soft pops) ----
+  var AC = null, enabled = false;
+  function initAudio(){
+    if (AC) return;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ AC = null; }
+  }
+  function boom(vol){
+    if (!AC || !enabled) return;
+    var t = AC.currentTime;
+    var dur = 0.5;
+    var buf = AC.createBuffer(1, Math.floor(AC.sampleRate*dur), AC.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i=0;i<data.length;i++){
+      var e = 1 - i/data.length;
+      data[i] = (Math.random()*2-1) * e * e;
+    }
+    var src = AC.createBufferSource(); src.buffer = buf;
+    var lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
+    var g = AC.createGain();
+    g.gain.setValueAtTime((vol||0.3)*0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    src.connect(lp); lp.connect(g); g.connect(AC.destination);
+    src.start(t);
+    // little whistle before
+  }
+  function whistle(){
+    if (!AC || !enabled) return;
+    var t = AC.currentTime;
+    var o = AC.createOscillator(); var g = AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(500,t); o.frequency.linearRampToValueAtTime(1100,t+0.7);
+    g.gain.setValueAtTime(0.04,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.75);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.8);
+  }
+
+  // ---- offscreen canvas for text/shape point sampling ----
+  var off = document.createElement('canvas');
+  var octx = off.getContext('2d');
+
+  function textPoints(text, targetW){
+    // returns array of {x,y} normalized around center, scaled to targetW width
+    off.width = 320; off.height = 120;
+    octx.clearRect(0,0,off.width,off.height);
+    octx.fillStyle = '#fff';
+    octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    var fs = 90;
+    octx.font = '800 '+fs+'px -apple-system, "Segoe UI", Roboto, sans-serif';
+    // shrink to fit
+    while (octx.measureText(text).width > off.width-20 && fs > 12){
+      fs -= 4; octx.font = '800 '+fs+'px -apple-system, "Segoe UI", Roboto, sans-serif';
+    }
+    octx.fillText(text, off.width/2, off.height/2);
+    var img = octx.getImageData(0,0,off.width,off.height).data;
+    var pts = [];
+    var step = 3;
+    for (var y=0; y<off.height; y+=step){
+      for (var x=0; x<off.width; x+=step){
+        var a = img[(y*off.width + x)*4 + 3];
+        if (a > 128){
+          pts.push({ x: (x - off.width/2), y: (y - off.height/2) });
+        }
+      }
+    }
+    // scale
+    var scale = (targetW) / off.width;
+    for (var i=0;i<pts.length;i++){ pts[i].x*=scale; pts[i].y*=scale; }
+    return pts;
+  }
+
+  function heartPoints(count, size){
+    var pts = [];
+    for (var i=0;i<count;i++){
+      var t = Math.PI*2 * (i/count);
+      var x = 16*Math.pow(Math.sin(t),3);
+      var y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+      pts.push({ x: x*(size/16), y: -y*(size/16) });
+    }
+    return pts;
+  }
+
+  var WORDS = ['denguinho','eu te amo','21','princesa','rainha','amorzinho'];
+  var wordIdx = 0;
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+  function Rocket(x, targetY, hue, mode){
+    this.x = x; this.y = H + 6;
+    this.tx = x + rand(-20,20);
+    this.ty = targetY;
+    var d = this.y - this.ty;
+    this.vy = -Math.sqrt(2*GRAV*d) * rand(0.98,1.06);
+    this.vx = (this.tx - this.x)/(Math.abs(this.vy)/GRAV);
+    this.hue = hue;
+    this.mode = mode; // 'burst' | 'heart' | 'word'
+    this.trail = [];
+    this.dead = false;
+  }
+  Rocket.prototype.update = function(){
+    this.trail.push({x:this.x,y:this.y});
+    if (this.trail.length>6) this.trail.shift();
+    this.vy += GRAV;
+    this.x += this.vx; this.y += this.vy;
+    if (this.vy >= -0.6 || this.y <= this.ty){ this.explode(); this.dead = true; }
+  };
+  Rocket.prototype.draw = function(){
+    for (var i=0;i<this.trail.length;i++){
+      var p = this.trail[i]; var a = i/this.trail.length;
+      ctx.beginPath();
+      ctx.fillStyle = 'hsla('+this.hue+',100%,'+(70+a*20)+'%,'+(a*0.8)+')';
+      ctx.arc(p.x,p.y, 1.8*a+0.6, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.fillStyle = 'hsl('+this.hue+',100%,85%)';
+    ctx.arc(this.x,this.y,2.4,0,6.283); ctx.fill();
+  };
+  Rocket.prototype.explode = function(){
+    boom(rand(0.2,0.4));
+    if (this.mode === 'heart'){
+      var pts = heartPoints(small?70:120, small?46:66);
+      spawnShaped(this.x, this.y, pts, this.hue, true);
+    } else if (this.mode === 'word'){
+      var word = WORDS[wordIdx % WORDS.length]; wordIdx++;
+      var tw = Math.min(W*0.7, small?200:300);
+      var pts = textPoints(word, tw);
+      // cap points on small screens
+      if (small && pts.length > 260){
+        var out=[]; var stepp = pts.length/260;
+        for (var k=0;k<260;k++) out.push(pts[Math.floor(k*stepp)]);
+        pts = out;
+      }
+      var cy = Math.max(this.y, H*0.28);
+      spawnShaped(this.x, cy, pts, this.hue, false);
+    } else {
+      spawnBurst(this.x, this.y, this.hue);
+    }
+  };
+
+  function pushParticle(p){
+    if (particles.length >= maxParticles) particles.shift();
+    particles.push(p);
+  }
+
+  function spawnBurst(x,y,hue){
+    var n = small?60:110;
+    var multi = Math.random()<0.35;
+    for (var i=0;i<n;i++){
+      var ang = Math.PI*2*(i/n);
+      var sp = rand(1.5,5.2);
+      var h = multi ? (hue + rand(-60,60)) : hue + rand(-12,12);
+      pushParticle({
+        x:x, y:y,
+        vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp,
+        hue:h, life:1, decay:rand(0.008,0.018),
+        size:rand(1.4,2.8), grav:GRAV*0.7, drag:0.985,
+        trail:[], flicker:Math.random()<0.4, target:null
+      });
+    }
+  }
+
+  function spawnShaped(x,y,pts,hue,rainbow){
+    for (var i=0;i<pts.length;i++){
+      var ang = rand(0,6.283); var sp = rand(2,5);
+      pushParticle({
+        x:x, y:y,
+        vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp,
+        hue: rainbow ? (i*3)%360 : hue + rand(-15,15),
+        life:1, decay:0.0045,
+        size:rand(1.6,2.6), grav:0, drag:0.9,
+        trail:[], flicker:false,
+        target:{ x: x+pts[i].x, y: y+pts[i].y },
+        settled:false
+      });
+    }
+  }
+
+  function launch(x, targetY, mode){
+    var hue = rand(0,360);
+    rockets.push(new Rocket(x, targetY, hue, mode));
+    whistle();
+  }
+
+  function updateParticles(){
+    for (var i=particles.length-1;i>=0;i--){
+      var p = particles[i];
+      if (p.target){
+        // ease toward target, then gently drift/fade
+        var dx = p.target.x - p.x, dy = p.target.y - p.y;
+        p.x += dx*0.14; p.y += dy*0.14;
+        if (!p.settled && Math.abs(dx)<1 && Math.abs(dy)<1){ p.settled=true; }
+        if (p.settled){
+          p.life -= 0.006;
+          p.target.y += 0.35; // slow sink like drifting embers
+        }
+      } else {
+        p.vy += p.grav;
+        p.vx *= p.drag; p.vy *= p.drag;
+        p.x += p.vx; p.y += p.vy;
+        p.life -= p.decay;
+      }
+      if (p.life <= 0){ particles.splice(i,1); }
+    }
+  }
+
+  function drawParticles(){
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i=0;i<particles.length;i++){
+      var p = particles[i];
+      var a = Math.max(0,p.life);
+      var l = 60 + a*20;
+      if (p.flicker && Math.random()<0.5) continue;
+      ctx.beginPath();
+      ctx.fillStyle = 'hsla('+p.hue+',100%,'+l+'%,'+a+')';
+      ctx.arc(p.x,p.y, p.size*(0.5+a*0.6), 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  var started = false;
+  var lastAuto = 0;
+
+  function frame(ts){
+    // fade trails
+    ctx.fillStyle = 'rgba(4,5,14,0.22)';
+    ctx.fillRect(0,0,W,H);
+
+    for (var i=rockets.length-1;i>=0;i--){
+      rockets[i].update();
+      if (!rockets[i].dead) rockets[i].draw();
+      else rockets.splice(i,1);
+    }
+    updateParticles();
+    drawParticles();
+
+    // auto fireworks
+    if (started && ts - lastAuto > (small?1400:1000)){
+      lastAuto = ts;
+      var r = Math.random();
+      var mode = r<0.14?'heart':(r<0.34?'word':'burst');
+      launch(rand(W*0.15,W*0.85), rand(H*0.18,H*0.5), mode);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---- interaction ----
+  var lastTap = 0;
+  function fireAt(x,y){
+    var r = Math.random();
+    var mode = r<0.18?'heart':(r<0.4?'word':'burst');
+    launch(x, y, mode);
+    initAudio();
+  }
+  function onDown(e){
+    if (!started) return;
+    var t = e.touches ? e.touches[0] : e;
+    var now = Date.now();
+    // throttle a touch
+    if (now - lastTap < 90) return;
+    lastTap = now;
+    fireAt(t.clientX, t.clientY);
+    if (e.cancelable) e.preventDefault();
+  }
+  canvas.addEventListener('touchstart', onDown, {passive:false});
+  canvas.addEventListener('mousedown', onDown);
+  document.querySelector('.overlay').addEventListener('touchstart', onDown, {passive:false});
+  document.querySelector('.overlay').addEventListener('mousedown', onDown);
+
+  // ---- start ----
+  var startEl = document.getElementById('start');
+  function begin(){
+    if (started) return;
+    started = true;
+    initAudio();
+    if (AC && AC.state === 'suspended') AC.resume();
+    enabled = true;
+    startEl.classList.add('fade-out');
+    setTimeout(function(){ startEl.style.display='none'; }, 800);
+    // welcome volley
+    setTimeout(function(){ launch(W*0.3, H*0.3,'burst'); },100);
+    setTimeout(function(){ launch(W*0.7, H*0.28,'heart'); },500);
+    setTimeout(function(){ launch(W*0.5, H*0.25,'word'); },950);
+  }
+  document.getElementById('go').addEventListener('click', begin);
+  document.getElementById('go').addEventListener('touchend', function(e){ e.preventDefault(); begin(); }, {passive:false});
+
+  // ---- countdown to 2026-07-21 00:00 local ----
+  var target = new Date(2026,6,21,0,0,0,0).getTime();
+  var dE=document.getElementById('d'),hE=document.getElementById('h'),mE=document.getElementById('m'),sE=document.getElementById('s');
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var diff = target - Date.now();
+    if (diff<0) diff=0;
+    var s = Math.floor(diff/1000);
+    var days = Math.floor(s/86400); s-=days*86400;
+    var hrs = Math.floor(s/3600); s-=hrs*3600;
+    var min = Math.floor(s/60); s-=min*60;
+    dE.textContent=pad(days); hE.textContent=pad(hrs); mE.textContent=pad(min); sE.textContent=pad(s);
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

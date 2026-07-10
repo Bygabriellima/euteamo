@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12071f">
+<title>Nossa Escadinha 💛</title>
+<style>
+  :root{
+    --bg1:#12071f; --bg2:#2a0f3a; --bg3:#4a1240;
+    --gold:#ffd479; --gold-soft:#f6c66b; --rose:#ff8fb1;
+    --ink:#fff4e6; --muted:#c9b6d8;
+    --locked:#3a2b4d;
+    font-size:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(120% 120% at 50% -10%, var(--bg3) 0%, var(--bg2) 40%, var(--bg1) 100%);
+    min-height:100%;
+    overflow-x:hidden;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:34px 18px 70px}
+
+  header{text-align:center;margin-bottom:26px}
+  .kicker{
+    font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--gold-soft);opacity:.85;margin-bottom:10px;
+  }
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:600;line-height:1.05;
+    font-size:clamp(2rem,9vw,3.1rem);
+    background:linear-gradient(100deg,#fff,var(--gold) 45%,var(--rose) 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 18px rgba(255,180,120,.25));
+  }
+  .sub{margin-top:12px;color:var(--muted);font-size:.95rem;line-height:1.5}
+  .sub b{color:var(--gold-soft);font-weight:600}
+
+  .countbar{
+    margin:20px auto 6px;max-width:420px;
+    display:flex;gap:8px;justify-content:center;
+  }
+  .cbox{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,212,121,.22);
+    border-radius:14px;padding:10px 4px;backdrop-filter:blur(4px);
+  }
+  .cnum{font-size:1.5rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+  .clab{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+  .stair{margin-top:30px;display:flex;flex-direction:column-reverse;gap:14px}
+
+  .step{
+    position:relative;display:flex;align-items:center;gap:16px;
+    padding:16px 18px;border-radius:20px;text-decoration:none;color:inherit;
+    background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.10);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    overflow:hidden;
+  }
+  /* create the visual "staircase" indent */
+  .step[data-i="0"]{margin-right:0}
+  .glow{
+    position:absolute;inset:0;opacity:0;transition:opacity .3s;
+    background:radial-gradient(80% 140% at 15% 50%, rgba(255,212,121,.18), transparent 60%);
+  }
+  .num{
+    flex:none;width:54px;height:54px;border-radius:16px;
+    display:grid;place-items:center;font-family:Georgia,serif;
+    font-size:1.3rem;font-weight:700;
+    background:rgba(0,0,0,.25);border:1px solid rgba(255,212,121,.35);
+    color:var(--gold);
+  }
+  .info{flex:1;min-width:0}
+  .date{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);opacity:.9}
+  .title{font-size:1.06rem;font-weight:600;margin-top:2px;line-height:1.2}
+  .desc{font-size:.8rem;color:var(--muted);margin-top:3px}
+  .chev{flex:none;font-size:1.3rem;color:var(--gold);opacity:.55;transition:transform .25s}
+
+  /* UNLOCKED */
+  .step.open{cursor:pointer;border-color:rgba(255,212,121,.35);
+    box-shadow:0 10px 30px -14px rgba(255,180,120,.5);}
+  .step.open:hover,.step.open:active{transform:translateY(-3px) scale(1.01)}
+  .step.open:hover .glow,.step.open:active .glow{opacity:1}
+  .step.open:hover .chev{transform:translateX(5px)}
+  .step.open .desc{color:#e9d7f2}
+
+  /* TODAY highlight */
+  .step.today{border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold), 0 14px 40px -12px rgba(255,190,110,.7);
+    animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--gold),0 14px 40px -12px rgba(255,190,110,.55)}
+    50%{box-shadow:0 0 0 1px var(--gold),0 18px 55px -8px rgba(255,190,110,.9)}}
+  .badge{display:inline-block;margin-left:8px;font-size:.6rem;letter-spacing:.16em;
+    background:var(--gold);color:#3a1a00;padding:3px 8px;border-radius:20px;font-weight:800;vertical-align:middle}
+
+  /* LOCKED */
+  .step.locked{filter:grayscale(.5);opacity:.62;cursor:not-allowed}
+  .step.locked .num{color:#8a76a0;border-color:rgba(255,255,255,.12);background:rgba(0,0,0,.3)}
+  .step.locked .title{color:#b6a6c7}
+  .step.locked .date{color:#9a86ad}
+  .step.locked .chev{opacity:0}
+  .lockicon{flex:none;font-size:1.25rem;opacity:.6}
+
+  footer{text-align:center;margin-top:34px;color:var(--muted);font-size:.8rem;line-height:1.6}
+  footer .heart{color:var(--rose)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);
+    background:rgba(20,8,28,.95);border:1px solid rgba(255,212,121,.4);
+    color:var(--ink);padding:13px 20px;border-radius:16px;font-size:.86rem;
+    z-index:30;transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:88%;text-align:center;
+    box-shadow:0 14px 40px -10px rgba(0,0,0,.7)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">10 · 07 → 21 · 07</div>
+    <h1>A nossa escadinha</h1>
+    <p class="sub">Um degrau por dia, denguinho — cada porta abre no <b>seu dia certinho</b>, subindo até <b>21 de julho</b>. 💛</p>
+
+    <div class="countbar" id="countbar">
+      <div class="cbox"><div class="cnum" id="cd">--</div><div class="clab">dias</div></div>
+      <div class="cbox"><div class="cnum" id="ch">--</div><div class="clab">horas</div></div>
+      <div class="cbox"><div class="cnum" id="cm">--</div><div class="clab">min</div></div>
+      <div class="cbox"><div class="cnum" id="cs">--</div><div class="clab">seg</div></div>
+    </div>
+    <p class="sub" style="font-size:.78rem;opacity:.8">para o seu aniversário</p>
+  </header>
+
+  <nav class="stair" id="stair"></nav>
+
+  <footer>
+    feito com muito <span class="heart">♥</span> por quem te ama desde <b style="color:var(--gold-soft)">10/01/2024</b><br>
+    <span style="opacity:.7">volta amanhã que tem porta nova ✨</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- dados da escadinha ---------- */
+const YEAR = 2026;
+const STEPS = [
+  {d:10, file:"dia-10.html", title:"O começo de tudo",       desc:"nosso mêsversário — 30 meses ✨"},
+  {d:11, file:"dia-11.html", title:"Cartas de amor",          desc:"faltam 10 dias"},
+  {d:12, file:"dia-12.html", title:"A nossa música",          desc:"faltam 9 dias"},
+  {d:13, file:"dia-13.html", title:"Chuva de corações",       desc:"faltam 8 dias"},
+  {d:14, file:"dia-14.html", title:"O seu cabelo",            desc:"faltam 7 dias"},
+  {d:15, file:"dia-15.html", title:"Nossos lanches",          desc:"faltam 6 dias"},
+  {d:16, file:"dia-16.html", title:"A nossa galáxia",         desc:"faltam 5 dias"},
+  {d:17, file:"dia-17.html", title:"O jardim que floresce",   desc:"faltam 4 dias"},
+  {d:18, file:"dia-18.html", title:"Fogos no céu",            desc:"faltam 3 dias"},
+  {d:19, file:"dia-19.html", title:"O portal do amor",        desc:"faltam 2 dias"},
+  {d:20, file:"dia-20.html", title:"É amanhã…",               desc:"falta 1 dia"},
+  {d:21, file:"dia-21.html", title:"Feliz aniversário 🎂",     desc:"o grande dia!"},
+];
+
+/* permite testar/ver tudo adicionando ?tudo=1 na url */
+const UNLOCK_ALL = new URLSearchParams(location.search).has("tudo");
+
+const now = new Date();
+const stair = document.getElementById("stair");
+const toast = document.getElementById("toast");
+let toastT;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>toast.classList.remove("show"),3200);
+}
+
+STEPS.forEach((s,i)=>{
+  const unlockAt = new Date(YEAR,6,s.d,0,0,0); // mês 6 = julho
+  const isOpen = UNLOCK_ALL || now >= unlockAt;
+  const isToday = now.getFullYear()===YEAR && now.getMonth()===6 && now.getDate()===s.d;
+
+  const el = document.createElement(isOpen ? "a" : "div");
+  el.className = "step " + (isOpen ? "open" : "locked") + (isToday ? " today" : "");
+  el.dataset.i = i;
+  if(isOpen){ el.href = s.file; }
+
+  const dd = String(s.d).padStart(2,"0");
+  el.innerHTML = `
+    <div class="glow"></div>
+    <div class="num">${isOpen ? dd : "?"}</div>
+    <div class="info">
+      <div class="date">${dd} de julho${isToday?'<span class="badge">HOJE</span>':''}</div>
+      <div class="title">${isOpen ? s.title : "Ainda é segredo…"}</div>
+      <div class="desc">${isOpen ? s.desc : "essa porta abre no dia "+dd}</div>
+    </div>
+    ${isOpen ? '<div class="chev">›</div>' : '<div class="lockicon">🔒</div>'}
+  `;
+
+  if(!isOpen){
+    el.addEventListener("click",()=>{
+      const falta = Math.ceil((unlockAt - new Date())/86400000);
+      showToast(`calma, denguinho 😌 essa surpresa abre em ${falta} dia${falta>1?'s':''}`);
+    });
+  }
+  stair.appendChild(el);
+});
+
+/* ---------- contador regressivo ---------- */
+const target = new Date(YEAR,6,21,0,0,0);
+const cd=document.getElementById("cd"),ch=document.getElementById("ch"),cm=document.getElementById("cm"),cs=document.getElementById("cs");
+function tick(){
+  let diff = target - new Date();
+  if(diff<=0){
+    document.getElementById("countbar").innerHTML =
+      '<div class="cbox" style="flex:none;padding:12px 22px"><div class="cnum">🎉</div><div class="clab">é hoje!</div></div>';
+    return;
+  }
+  const d=Math.floor(diff/86400000);diff-=d*86400000;
+  const h=Math.floor(diff/3600000);diff-=h*3600000;
+  const m=Math.floor(diff/60000);diff-=m*60000;
+  const sec=Math.floor(diff/1000);
+  cd.textContent=d;ch.textContent=String(h).padStart(2,"0");
+  cm.textContent=String(m).padStart(2,"0");cs.textContent=String(sec).padStart(2,"0");
+}
+tick();setInterval(tick,1000);
+
+/* ---------- fundo de estrelas interativo ---------- */
+const cv=document.getElementById("stars"),ctx=cv.getContext("2d");
+let W,H,DPR,stars=[],mx=-999,my=-999;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;
+  cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+  const n=innerWidth<600?70:130;
+  stars=[];
+  for(let i=0;i<n;i++)stars.push({
+    x:Math.random()*W,y:Math.random()*H,
+    r:(Math.random()*1.6+.3)*DPR,
+    tw:Math.random()*Math.PI*2,sp:Math.random()*.02+.005,
+    dx:(Math.random()-.5)*.15*DPR,dy:(Math.random()-.5)*.15*DPR
+  });
+}
+resize();addEventListener("resize",resize);
+function move(x,y){mx=x*DPR;my=y*DPR;}
+addEventListener("mousemove",e=>move(e.clientX,e.clientY));
+addEventListener("touchmove",e=>{const t=e.touches[0];move(t.clientX,t.clientY);},{passive:true});
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  for(const s of stars){
+    s.tw+=s.sp;s.x+=s.dx;s.y+=s.dy;
+    if(s.x<0)s.x=W;if(s.x>W)s.x=0;if(s.y<0)s.y=H;if(s.y>H)s.y=0;
+    const dxm=s.x-mx,dym=s.y-my,dist=Math.hypot(dxm,dym),R=120*DPR;
+    let px=s.x,py=s.y;
+    if(dist<R){const f=(1-dist/R)*18*DPR;px+=dxm/dist*f;py+=dym/dist*f;}
+    const a=.4+Math.sin(s.tw)*.35;
+    ctx.beginPath();ctx.arc(px,py,s.r,0,7);
+    ctx.fillStyle=`rgba(255,225,180,${a})`;ctx.shadowColor="rgba(255,210,150,.8)";
+    ctx.shadowBlur=6*DPR;ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

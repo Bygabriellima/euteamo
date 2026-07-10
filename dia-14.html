@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pra você, denguinho</title>
+<style>
+  :root{
+    --amber:#ffb44d;
+    --caramel:#c77b34;
+    --gold:#ffd98a;
+    --deep:#2a160a;
+    --deep2:#1a0d05;
+    --cream:#fff3df;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--deep2);color:var(--cream)}
+  body{
+    font-family:"Georgia","Times New Roman",serif;
+    position:fixed;inset:0;
+    touch-action:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  #hair{position:fixed;inset:0;display:block;z-index:1}
+  .vignette{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(120% 100% at 50% 30%, rgba(0,0,0,0) 40%, rgba(12,6,2,.55) 100%);
+  }
+  .content{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 26px) 24px calc(env(safe-area-inset-bottom) + 22px);
+  }
+  .top{text-align:center;animation:fadeDown 1.6s ease both}
+  .kicker{
+    font-family:"Trebuchet MS",sans-serif;
+    letter-spacing:.42em;text-transform:uppercase;
+    font-size:11px;color:var(--gold);opacity:.85;margin-bottom:10px;
+    text-shadow:0 2px 12px rgba(0,0,0,.6);
+  }
+  h1{
+    font-size:clamp(28px,8.5vw,46px);
+    font-weight:normal;font-style:italic;
+    line-height:1.05;color:#fff;
+    text-shadow:0 3px 26px rgba(0,0,0,.65), 0 0 40px rgba(255,180,77,.25);
+  }
+  h1 .em{color:var(--gold)}
+  .mid{
+    max-width:620px;margin:0 auto;text-align:center;
+    animation:fadeIn 2.4s ease .3s both;
+  }
+  .poem{
+    font-size:clamp(15px,4.3vw,20px);
+    line-height:1.85;font-style:italic;
+    color:var(--cream);
+    text-shadow:0 2px 16px rgba(0,0,0,.7);
+  }
+  .poem p{margin:.55em 0;transform:translateY(10px);animation:rise .9s ease forwards}
+  .poem p:nth-child(1){animation-delay:.6s}
+  .poem p:nth-child(2){animation-delay:1.15s}
+  .poem p:nth-child(3){animation-delay:1.7s}
+  .poem p:nth-child(4){animation-delay:2.25s}
+  .hint{
+    font-family:"Trebuchet MS",sans-serif;font-style:normal;
+    font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--amber);margin-top:22px;opacity:.9;
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  .hint .finger{display:inline-block;animation:sweep 3.2s ease-in-out infinite;margin-right:6px}
+  .bottom{text-align:center;animation:fadeUp 1.8s ease .4s both}
+  .count-label{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--gold);opacity:.8;margin-bottom:6px;
+  }
+  .clock{
+    font-family:"Trebuchet MS",sans-serif;
+    display:inline-flex;gap:14px;align-items:baseline;
+    padding:11px 20px;border-radius:40px;
+    background:rgba(42,22,10,.5);
+    border:1px solid rgba(255,180,77,.28);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 8px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,150,.15);
+  }
+  .unit{display:flex;flex-direction:column;align-items:center;min-width:40px}
+  .unit b{font-size:clamp(20px,6vw,28px);font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(255,160,60,.4)}
+  .unit span{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-top:3px;opacity:.85}
+  .days7{
+    margin-bottom:14px;font-style:italic;
+    font-size:clamp(16px,5vw,22px);color:var(--gold);
+    text-shadow:0 2px 14px rgba(0,0,0,.6);
+  }
+  .days7 b{color:#fff;font-size:1.25em}
+  .sig{margin-top:12px;font-style:italic;font-size:14px;color:var(--cream);opacity:.85}
+
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:1}to{opacity:1}}
+  @keyframes fadeDown{from{opacity:1;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp{from{opacity:1;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes sweep{0%,100%{transform:translateX(-8px) rotate(-8deg)}50%{transform:translateX(8px) rotate(8deg)}}
+  @media (max-height:640px){
+    .poem p:nth-child(4){display:none}
+    .poem{line-height:1.6}
+    .content{padding-top:calc(env(safe-area-inset-top) + 16px)}
+  }
+</style>
+</head>
+<body>
+<canvas id="hair"></canvas>
+<div class="vignette"></div>
+<div class="content">
+  <div class="top">
+    <div class="kicker">14 de julho &middot; capítulo do cabelo</div>
+    <h1>O seu <span class="em">cabelo</span>,<br>meu lugar favorito</h1>
+  </div>
+
+  <div class="mid">
+    <div class="poem">
+      <p>Tem dia que eu me perco nos seus fios só pra achar paz de novo — e sempre acho, denguinho.</p>
+      <p>Cada mecha guarda um cheiro de casa, um convite pro carinho que eu daria a vida inteira.</p>
+      <p>Quando eu passo a mão no seu cabelo, o mundo desacelera e sobra só a gente.</p>
+      <p>O amor está com você — e mora, quentinho, em cada cachinho seu.</p>
+    </div>
+    <div class="hint"><span class="finger">&#128072;</span>passa o dedo aqui, denguinho</div>
+  </div>
+
+  <div class="bottom">
+    <div class="days7">faltam <b>7</b> dias pro seu aniversário</div>
+    <div class="count-label">contagem pro dia 21/07</div>
+    <div class="clock" id="clock">
+      <div class="unit"><b id="d">0</b><span>dias</span></div>
+      <div class="unit"><b id="h">0</b><span>horas</span></div>
+      <div class="unit"><b id="m">0</b><span>min</span></div>
+      <div class="unit"><b id="s">0</b><span>seg</span></div>
+    </div>
+    <div class="sig">com todo o meu carinho &mdash; seu marido</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas=document.getElementById("hair");
+  var ctx=canvas.getContext("2d",{alpha:false});
+  var W=0,H=0,DPR=1;
+
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=Math.floor(W*DPR);
+    canvas.height=Math.floor(H*DPR);
+    canvas.style.width=W+"px";canvas.style.height=H+"px";
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  resize();
+  window.addEventListener("resize",resize);
+
+  // ---- value-noise flow field (lightweight Perlin-ish) ----
+  var perm=new Uint8Array(512);
+  (function(){var p=[];for(var i=0;i<256;i++)p[i]=i;
+    for(var j=255;j>0;j--){var r=(Math.random()*(j+1))|0;var t=p[j];p[j]=p[r];p[r]=t;}
+    for(var k=0;k<512;k++)perm[k]=p[k&255];})();
+  function fade(t){return t*t*t*(t*(t*6-15)+10);}
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function grad(h,x,y){var u=(h&1)?-x:x,v=(h&2)?-y:y;return u+v;}
+  function noise(x,y){
+    var X=Math.floor(x)&255,Y=Math.floor(y)&255;
+    x-=Math.floor(x);y-=Math.floor(y);
+    var u=fade(x),v=fade(y);
+    var A=perm[X]+Y,B=perm[X+1]+Y;
+    return lerp(
+      lerp(grad(perm[A],x,y),grad(perm[B],x-1,y),u),
+      lerp(grad(perm[A+1],x,y-1),grad(perm[B+1],x-1,y-1),u),v);
+  }
+
+  // ---- pointer / touch ----
+  var pointer={x:-9999,y:-9999,px:-9999,py:-9999,vx:0,vy:0,active:false,life:0};
+  function setPointer(x,y){
+    if(pointer.active){pointer.vx=x-pointer.x;pointer.vy=y-pointer.y;}
+    pointer.px=pointer.x;pointer.py=pointer.y;
+    pointer.x=x;pointer.y=y;pointer.active=true;pointer.life=1;
+  }
+  function endPointer(){pointer.active=false;}
+  canvas.addEventListener("mousemove",function(e){setPointer(e.clientX,e.clientY);});
+  window.addEventListener("mouseout",endPointer);
+  canvas.addEventListener("touchstart",function(e){var t=e.touches[0];pointer.x=pointer.px=t.clientX;pointer.y=pointer.py=t.clientY;pointer.active=true;pointer.life=1;e.preventDefault();},{passive:false});
+  canvas.addEventListener("touchmove",function(e){var t=e.touches[0];setPointer(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  canvas.addEventListener("touchend",endPointer,{passive:false});
+
+  // ---- strands (hair) ----
+  var strands=[];
+  var palette=["#ffe0a8","#ffc36b","#e79a44","#c77b34","#a85e26","#ffd98a"];
+  function buildStrands(){
+    strands.length=0;
+    var area=W*H;
+    var count=Math.max(140,Math.min(520,Math.floor(area/2600)));
+    for(var i=0;i<count;i++){
+      strands.push({
+        x:Math.random()*W,
+        y:Math.random()*H,
+        ox:0,oy:0,
+        len:6+Math.random()*10,
+        speed:.5+Math.random()*1.1,
+        color:palette[(Math.random()*palette.length)|0],
+        w:.5+Math.random()*1.3,
+        seed:Math.random()*1000
+      });
+    }
+  }
+  buildStrands();
+  var lastW=W,lastH=H;
+
+  var t=0,noiseScale=.0016,flowAngleScale=Math.PI*2.2;
+  var raf;
+  function frame(){
+    if(W!==lastW||H!==lastH){lastW=W;lastH=H;buildStrands();}
+    // trailing fade -> silky motion
+    ctx.fillStyle="rgba(20,10,4,0.10)";
+    ctx.fillRect(0,0,W,H);
+
+    t+=0.0016;
+    if(pointer.life>0)pointer.life*=0.94;
+    var infl=170; // touch influence radius
+    var infl2=infl*infl;
+
+    for(var i=0;i<strands.length;i++){
+      var s=strands[i];
+      var n=noise(s.x*noiseScale, s.y*noiseScale + t*10 + s.seed);
+      var ang=n*flowAngleScale + Math.PI*0.5; // downward-ish base flow like falling hair
+      var fx=Math.cos(ang), fy=Math.sin(ang)*0.6+0.35;
+
+      // touch: comb strands toward finger movement
+      if(pointer.active||pointer.life>0.02){
+        var dx=pointer.x-s.x, dy=pointer.y-s.y;
+        var d2=dx*dx+dy*dy;
+        if(d2<infl2){
+          var d=Math.sqrt(d2)||1;
+          var f=(1-d/infl);
+          f*=f;
+          var mvx=pointer.x-pointer.px, mvy=pointer.y-pointer.py;
+          var ml=Math.sqrt(mvx*mvx+mvy*mvy);
+          if(ml>0.5){ // stroke direction = combing
+            fx+= (mvx/ml)*f*3.2;
+            fy+= (mvy/ml)*f*3.2;
+          }
+          // gentle swirl / gather around finger
+          fx+= (dx/d)*f*0.8;
+          fy+= (dy/d)*f*0.8;
+        }
+      }
+
+      var nx=s.x+fx*s.speed*1.7;
+      var ny=s.y+fy*s.speed*1.7;
+
+      ctx.strokeStyle=s.color;
+      ctx.globalAlpha=0.55;
+      ctx.lineWidth=s.w;
+      ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(s.x,s.y);
+      ctx.lineTo(nx,ny);
+      ctx.stroke();
+
+      s.x=nx;s.y=ny;
+
+      // respawn when off-screen
+      if(s.x< -20||s.x>W+20||s.y< -20||s.y>H+20){
+        // respawn near top for a "flowing hair" feel
+        if(Math.random()<0.6){s.y=-10;s.x=Math.random()*W;}
+        else{s.x=Math.random()*W;s.y=Math.random()*H;}
+        s.seed=Math.random()*1000;
+      }
+    }
+    ctx.globalAlpha=1;
+
+    // soft warm glow following the finger (carinho)
+    if(pointer.active||pointer.life>0.05){
+      var g=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,150);
+      g.addColorStop(0,"rgba(255,205,120,"+(0.18*pointer.life+0.05)+")");
+      g.addColorStop(1,"rgba(255,205,120,0)");
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(pointer.x,pointer.y,150,0,Math.PI*2);ctx.fill();
+    }
+
+    raf=requestAnimationFrame(frame);
+  }
+  ctx.fillStyle="#140a04";ctx.fillRect(0,0,W,H);
+  raf=requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){cancelAnimationFrame(raf);}
+    else{raf=requestAnimationFrame(frame);}
+  });
+
+  // ---- countdown ----
+  var target=new Date(2026,6,21,0,0,0,0); // 21/07/2026 00:00 local
+  var el={d:document.getElementById("d"),h:document.getElementById("h"),m:document.getElementById("m"),s:document.getElementById("s")};
+  function pad(n){return (n<10?"0":"")+n;}
+  function tick(){
+    var diff=target-new Date();
+    if(diff<0)diff=0;
+    var sec=Math.floor(diff/1000);
+    var d=Math.floor(sec/86400);
+    var h=Math.floor((sec%86400)/3600);
+    var m=Math.floor((sec%3600)/60);
+    var s=sec%60;
+    el.d.textContent=d;el.h.textContent=pad(h);el.m.textContent=pad(m);el.s.textContent=pad(s);
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

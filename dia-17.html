@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#eafbe6">
+<title>O jardim que floresce por você</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:#3a5a3a;position:fixed;inset:0;touch-action:none;overscroll-behavior:none;
+    background:linear-gradient(180deg,#eafcff 0%,#f3fbe6 42%,#dff3c9 100%);
+  }
+  #garden{position:fixed;inset:0;display:block;z-index:1;}
+  .overlay{position:fixed;inset:0;z-index:3;pointer-events:none;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 20px);}
+  .top{text-align:center;}
+  .kicker{font-size:12px;letter-spacing:.4em;text-transform:uppercase;
+    color:#7fae5a;font-weight:700;}
+  h1{font-size:clamp(24px,7.6vw,42px);font-weight:800;line-height:1.08;margin-top:8px;
+    color:#3f7a3a;text-shadow:0 2px 16px rgba(255,255,255,.7);}
+  h1 .pink{color:#e07aa8;}
+  .sub{margin-top:10px;font-size:clamp(13px,3.6vw,16px);color:#5a7a52;
+    max-width:34ch;margin-left:auto;margin-right:auto;line-height:1.5;
+    text-shadow:0 1px 8px rgba(255,255,255,.7);}
+  .days{margin-top:12px;font-size:clamp(15px,4.6vw,20px);font-weight:800;color:#d76aa0;
+    text-shadow:0 2px 12px rgba(255,255,255,.8);}
+  .count{display:flex;gap:8px;justify-content:center;margin-top:14px;}
+  .cbox{background:rgba(255,255,255,.62);border:1px solid rgba(140,190,110,.55);
+    border-radius:14px;padding:8px 6px;min-width:56px;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    box-shadow:0 6px 18px rgba(120,170,90,.18);}
+  .cnum{font-size:clamp(18px,5.4vw,25px);font-weight:800;color:#3f7a3a;
+    font-variant-numeric:tabular-nums;line-height:1;}
+  .clab{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#7fae5a;margin-top:5px;}
+  .bottom{text-align:center;}
+  .hint{font-size:12.5px;color:#5f8a4e;font-weight:600;
+    animation:sway 3.2s ease-in-out infinite;text-shadow:0 1px 6px rgba(255,255,255,.7);}
+  @keyframes sway{0%,100%{opacity:.5;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  .sign{margin-top:7px;font-size:13px;color:#c85f96;font-style:italic;font-weight:600;
+    text-shadow:0 1px 6px rgba(255,255,255,.7);}
+  .counter-note{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);
+    transform:translateX(-50%);z-index:3;pointer-events:none;font-size:11px;color:#7fae5a;opacity:.85;}
+  #tag{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.9);border:1px solid rgba(230,150,190,.6);
+    color:#b5547f;font-size:13px;font-weight:600;padding:7px 13px;border-radius:16px;
+    box-shadow:0 8px 22px rgba(200,120,170,.28);opacity:0;transition:opacity .4s ease;
+    max-width:240px;text-align:center;line-height:1.4;white-space:normal;}
+  #tag.show{opacity:1;}
+</style>
+</head>
+<body>
+<canvas id="garden"></canvas>
+
+<div class="overlay">
+  <div class="top">
+    <div class="kicker">17 de julho</div>
+    <h1>O jardim que <span class="pink">floresce</span> por você</h1>
+    <div class="sub">Desde 10 de janeiro de 2024 você rega tudo em mim, princesa. Encosta o dedo em qualquer cantinho da tela: onde você toca, nasce uma flor.</div>
+    <div class="days" id="days">faltam 4 dias</div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="bottom">
+    <div class="hint" id="hint">toque na tela pra plantar &middot; planta mais uma aí, princesa</div>
+    <div class="sign">te amo do broto à floração</div>
+  </div>
+</div>
+<div class="counter-note" id="cnote"></div>
+<div id="tag"></div>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('garden'), ctx=cv.getContext('2d');
+var W=0,H=0,DPR=1;
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize,{passive:true});
+resize();
+
+/* ---- palettes for flowers ---- */
+var palettes=[
+  {petal:'#ff9ec4',petal2:'#ff6fa5',center:'#ffd85e'}, // pink
+  {petal:'#c8a7ff',petal2:'#a479ff',center:'#ffe07a'}, // lavender
+  {petal:'#ffd27a',petal2:'#ffb347',center:'#ff7e5f'}, // marigold
+  {petal:'#a0e7c4',petal2:'#5fd39a',center:'#fff08a'}, // mint bloom
+  {petal:'#ffb3c9',petal2:'#ff86ad',center:'#fff2a6'}, // blush
+  {petal:'#bfe6ff',petal2:'#88ccff',center:'#ffe07a'}  // sky blue
+];
+var stemGreen='#5aa84f';
+
+var tags=[
+  "essa aqui é o nosso 10/01",
+  "esse cheirinho é só nosso",
+  "cresceu igual o meu amor por você",
+  "uma pra cada carinho seu",
+  "plantei pensando no seu denguinho",
+  "essa floresceu ouvindo “Aliança”",
+  "do tamanho da nossa saudade quando some",
+  "regada com lanche do Jadeilson",
+  "seu cabelo cheira melhor, mas essa tenta",
+  "mais uma pro nosso jardim particular",
+  "você faz tudo florescer, rainha"
+];
+
+/* ---- flower objects ---- */
+var flowers=[];
+var isSmall=Math.min(W,H)<520;
+var MAX_FLOWERS=isSmall?60:110;
+
+function makeFlower(x,y){
+  var pal=palettes[Math.floor(Math.random()*palettes.length)];
+  var petals=5+Math.floor(Math.random()*4); // 5..8
+  var scale=0.7+Math.random()*0.7;
+  // taller flowers near bottom, small ones anywhere
+  var stemH=(38+Math.random()*70)*scale;
+  var f={
+    x:x, groundY:y, pal:pal, petals:petals, scale:scale,
+    stemH:stemH, growth:0, growSpeed:reduce?0.05:(0.018+Math.random()*0.012),
+    swayPhase:Math.random()*6.28, swaySpeed:0.6+Math.random()*0.7,
+    bloom:0, hue:Math.random(), leaf:Math.random()>0.4,
+    rot:(Math.random()-0.5)*0.3
+  };
+  flowers.push(f);
+  if(flowers.length>MAX_FLOWERS) flowers.shift();
+  return f;
+}
+
+/* ---- floating petals & butterflies react to movement ---- */
+var floaters=[];
+var FCOUNT=isSmall?14:24;
+for(var i=0;i<FCOUNT;i++){
+  floaters.push({
+    x:Math.random()*W, y:Math.random()*H,
+    vx:(Math.random()-0.5)*0.3, vy:-0.1-Math.random()*0.25,
+    size:5+Math.random()*8, rot:Math.random()*6.28,
+    vr:(Math.random()-0.5)*0.04, kind:Math.random()<0.28?'butterfly':'petal',
+    hue:Math.floor(Math.random()*palettes.length), phase:Math.random()*6.28
+  });
+}
+
+/* motion influence: device tilt + pointer movement create wind */
+var windX=0, windTarget=0;
+var pointerVX=0, lastPX=0, lastT=0;
+
+function onOrient(e){
+  if(e.gamma==null) return;
+  windTarget=Math.max(-1.4,Math.min(1.4,(e.gamma||0)/30));
+}
+if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+  // request on first touch (iOS)
+  var reqd=false;
+  window.addEventListener('touchstart',function once(){
+    if(reqd) return; reqd=true;
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==='granted') window.addEventListener('deviceorientation',onOrient);
+    }).catch(function(){});
+  },{passive:true});
+}else if(window.DeviceOrientationEvent){
+  window.addEventListener('deviceorientation',onOrient);
+}
+
+/* ---- tag bubble ---- */
+var tagEl=document.getElementById('tag');
+var tagT=null, tagCount=0;
+function showTag(x,y){
+  tagCount++;
+  tagEl.textContent=tags[Math.floor(Math.random()*tags.length)];
+  tagEl.style.left=Math.max(70,Math.min(W-70,x))+'px';
+  tagEl.style.top=y+'px';
+  tagEl.classList.add('show');
+  if(tagT) clearTimeout(tagT);
+  tagT=setTimeout(function(){tagEl.classList.remove('show');},2600);
+}
+
+/* ---- input: plant flowers ---- */
+function plant(x,y){
+  makeFlower(x,y);
+  // small burst of floaters from the spot
+  for(var k=0;k<3;k++){
+    floaters.push({
+      x:x,y:y,vx:(Math.random()-0.5)*1.2,vy:-0.4-Math.random()*0.8,
+      size:4+Math.random()*6,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.1,
+      kind:'petal',hue:Math.floor(Math.random()*palettes.length),phase:0,life:1
+    });
+  }
+  if(floaters.length>(isSmall?40:70)) floaters.splice(0,floaters.length-(isSmall?40:70));
+  showTag(x,y-8);
+}
+var moveThrottle=0;
+function handleMove(x,y,t){
+  // wind from horizontal pointer speed
+  var dt=t-lastT; if(dt>0){pointerVX=(x-lastPX)/dt;} lastPX=x; lastT=t;
+  windTarget=Math.max(-1.4,Math.min(1.4,pointerVX*4));
+  // occasionally sprout while dragging
+  if(t-moveThrottle>140){ moveThrottle=t; makeFlower(x,y); }
+}
+
+cv.addEventListener('touchstart',function(e){
+  for(var i=0;i<e.changedTouches.length;i++){
+    var t=e.changedTouches[i]; plant(t.clientX,t.clientY);
+  }
+},{passive:true});
+cv.addEventListener('touchmove',function(e){
+  var t=e.changedTouches[0]; handleMove(t.clientX,t.clientY,performance.now());
+},{passive:true});
+var mouseDown=false;
+cv.addEventListener('mousedown',function(e){mouseDown=true; plant(e.clientX,e.clientY);});
+window.addEventListener('mousemove',function(e){
+  if(mouseDown) handleMove(e.clientX,e.clientY,performance.now());
+  else { windTarget=(e.clientX/W-0.5)*1.4; }
+});
+window.addEventListener('mouseup',function(){mouseDown=false;});
+
+/* seed a few flowers so it's alive on open */
+setTimeout(function(){
+  var n=isSmall?4:6;
+  for(var i=0;i<n;i++){
+    makeFlower(W*(0.12+0.76*Math.random()), H*(0.55+0.4*Math.random()));
+  }
+},250);
+
+/* ---- drawing ---- */
+function drawFlower(f, now){
+  var g=f.growth;
+  var sway=Math.sin(now*0.001*f.swaySpeed + f.swayPhase)*(6+windX*10)*f.scale;
+  var baseX=f.x, baseY=f.groundY;
+  var topY=baseY - f.stemH*g;
+  var topX=baseX + sway + f.rot*20;
+
+  // stem (quadratic curve)
+  ctx.strokeStyle=stemGreen;
+  ctx.lineWidth=2.4*f.scale;
+  ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(baseX,baseY);
+  ctx.quadraticCurveTo(baseX+sway*0.4, (baseY+topY)/2, topX, topY);
+  ctx.stroke();
+
+  // leaf
+  if(f.leaf && g>0.4){
+    var ly=(baseY+topY)/2;
+    var lx=baseX+sway*0.3;
+    var ls=(g-0.4)/0.6; if(ls>1)ls=1;
+    ctx.fillStyle='#6fbf5a';
+    ctx.save();
+    ctx.translate(lx,ly);
+    ctx.rotate(sway*0.01 + 0.5);
+    ctx.beginPath();
+    ctx.ellipse(9*f.scale*ls,0,10*f.scale*ls,4.5*f.scale*ls,0,0,6.2832);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // flower head blooms after stem grows
+  if(g>0.55){
+    var b=(g-0.55)/0.45; if(b>1)b=1;
+    f.bloom=b;
+    var R=(9+8*f.scale)*b;
+    ctx.save();
+    ctx.translate(topX,topY);
+    ctx.rotate(now*0.00008 + f.swayPhase);
+    // petals
+    for(var p=0;p<f.petals;p++){
+      var ang=(p/f.petals)*6.2832;
+      ctx.save();
+      ctx.rotate(ang);
+      var grad=ctx.createLinearGradient(0,0,0,-R*1.6);
+      grad.addColorStop(0,f.pal.petal2);
+      grad.addColorStop(1,f.pal.petal);
+      ctx.fillStyle=grad;
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.quadraticCurveTo(R*0.62,-R*0.9, 0,-R*1.65);
+      ctx.quadraticCurveTo(-R*0.62,-R*0.9, 0,0);
+      ctx.fill();
+      ctx.restore();
+    }
+    // center
+    ctx.fillStyle=f.pal.center;
+    ctx.beginPath(); ctx.arc(0,0,R*0.5,0,6.2832); ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,0.06)';
+    ctx.beginPath(); ctx.arc(0,0,R*0.5,0,6.2832); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawFloater(fl){
+  ctx.save();
+  ctx.translate(fl.x,fl.y);
+  ctx.rotate(fl.rot);
+  var pal=palettes[fl.hue];
+  if(fl.kind==='butterfly'){
+    var flap=Math.sin(performance.now()*0.012+fl.phase)*0.6+0.7;
+    ctx.fillStyle=pal.petal2;
+    for(var s=-1;s<=1;s+=2){
+      ctx.save(); ctx.scale(s*flap,1);
+      ctx.beginPath();
+      ctx.ellipse(fl.size*0.7,-fl.size*0.2,fl.size*0.8,fl.size*0.55,0,0,6.2832);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(fl.size*0.5,fl.size*0.4,fl.size*0.55,fl.size*0.4,0,0,6.2832);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle='#5a4a3a';
+    ctx.beginPath(); ctx.ellipse(0,0,fl.size*0.16,fl.size*0.7,0,0,6.2832); ctx.fill();
+  }else{
+    ctx.fillStyle=pal.petal;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(fl.size*0.7,-fl.size, 0,-fl.size*1.7);
+    ctx.quadraticCurveTo(-fl.size*0.7,-fl.size, 0,0);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---- ground ---- */
+function drawGround(){
+  var gy=H*0.9;
+  var g=ctx.createLinearGradient(0,gy,0,H);
+  g.addColorStop(0,'rgba(150,205,120,0.0)');
+  g.addColorStop(1,'rgba(120,180,90,0.35)');
+  ctx.fillStyle=g;
+  ctx.fillRect(0,gy,W,H-gy);
+}
+
+/* ---- loop ---- */
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(50,now-last); last=now;
+  windX += (windTarget-windX)*0.05;
+  windTarget*=0.96;
+
+  ctx.clearRect(0,0,W,H);
+  drawGround();
+
+  // grow flowers
+  for(var i=0;i<flowers.length;i++){
+    var f=flowers[i];
+    if(f.growth<1) f.growth=Math.min(1,f.growth+f.growSpeed*(dt/16.7));
+    drawFlower(f,now);
+  }
+
+  // floaters
+  for(var j=0;j<floaters.length;j++){
+    var fl=floaters[j];
+    fl.x += fl.vx + windX*0.6;
+    fl.y += fl.vy;
+    fl.rot += fl.vr;
+    fl.vy += 0.002; // slight gravity
+    // gentle bob
+    fl.x += Math.sin(now*0.001+fl.phase)*0.2;
+    if(fl.life!==undefined){ fl.life-=0.004; }
+    // wrap
+    if(fl.y<-30){ fl.y=H+20; fl.x=Math.random()*W; fl.vy=-0.1-Math.random()*0.25; }
+    if(fl.x<-30) fl.x=W+20; if(fl.x>W+30) fl.x=-20;
+    if(fl.life!==undefined && fl.life<=0) continue;
+    ctx.globalAlpha=fl.life!==undefined?Math.max(0,fl.life):0.9;
+    drawFloater(fl);
+    ctx.globalAlpha=1;
+  }
+  // cleanup dead burst petals
+  for(var k=floaters.length-1;k>=0;k--){
+    if(floaters[k].life!==undefined && floaters[k].life<=0) floaters.splice(k,1);
+  }
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---- countdown ---- */
+var target=new Date(2026,6,21,0,0,0,0).getTime();
+var countEl=document.getElementById('count');
+var daysEl=document.getElementById('days');
+var cnote=document.getElementById('cnote');
+function pad(n){return (n<10?'0':'')+n;}
+var boxes=[['d','dias'],['h','horas'],['m','min'],['s','seg']];
+countEl.innerHTML=boxes.map(function(b){
+  return '<div class="cbox"><div class="cnum" id="c_'+b[0]+'">00</div><div class="clab">'+b[1]+'</div></div>';
+}).join('');
+function tick(){
+  var diff=target-Date.now(); if(diff<0)diff=0;
+  var d=Math.floor(diff/86400000);
+  var h=Math.floor(diff%86400000/3600000);
+  var mi=Math.floor(diff%3600000/60000);
+  var se=Math.floor(diff%60000/1000);
+  document.getElementById('c_d').textContent=pad(d);
+  document.getElementById('c_h').textContent=pad(h);
+  document.getElementById('c_m').textContent=pad(mi);
+  document.getElementById('c_s').textContent=pad(se);
+  daysEl.textContent = d===0?'floresceu: é hoje!':('faltam '+d+(d===1?' dia':' dias'));
+  cnote.textContent='contagem viva até 21/07/2026';
+}
+tick(); setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0525">
+<title>A nossa música</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#12031c}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#f6e9ff;
+    position:fixed;inset:0;
+    touch-action:none;
+    -webkit-user-select:none;user-select:none;
+  }
+  #stage{position:absolute;inset:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #ui{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 22px);
+    pointer-events:none;
+    text-align:center;
+  }
+  .top{width:100%;max-width:560px}
+  .kicker{
+    font-size:12px;letter-spacing:3px;text-transform:uppercase;
+    color:#e2a6ff;opacity:.85;font-weight:600;
+    text-shadow:0 0 18px rgba(214,120,255,.6);
+  }
+  h1{
+    font-size:clamp(26px,8.5vw,46px);
+    font-weight:800;line-height:1.02;margin-top:8px;
+    letter-spacing:-.5px;
+    background:linear-gradient(90deg,#ff9be6,#c77dff,#8f6bff,#ff9be6);
+    background-size:220% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-fill-color:transparent;
+    animation:shimmer 6s linear infinite;
+    text-shadow:0 0 40px rgba(180,90,255,.25);
+  }
+  @keyframes shimmer{to{background-position:220% center}}
+  .sub{margin-top:6px;font-size:13.5px;color:#d9bff0;opacity:.9}
+
+  .center{max-width:600px;pointer-events:none}
+  .verse{
+    font-size:clamp(16px,4.6vw,22px);
+    line-height:1.5;font-weight:500;
+    color:#f3e6ff;
+    text-shadow:0 2px 30px rgba(120,40,190,.55);
+    min-height:3.2em;
+    transition:opacity .8s ease;
+  }
+  .joke{
+    margin-top:16px;font-size:13.5px;font-style:italic;color:#e9b6ff;opacity:.82;
+  }
+
+  .bottom{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .count{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+  .cell{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(230,160,255,.22);
+    border-radius:14px;padding:9px 11px;min-width:56px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 8px 30px rgba(90,20,150,.3), inset 0 0 20px rgba(200,120,255,.08);
+  }
+  .cell b{display:block;font-size:clamp(20px,6.5vw,30px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 16px rgba(220,140,255,.7)}
+  .cell span{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:#d4a8ef;margin-top:3px}
+  .days{
+    font-size:14px;color:#ffd9f6;font-weight:600;
+    text-shadow:0 0 14px rgba(255,120,220,.5);
+  }
+  .days b{color:#fff;font-size:16px}
+
+  #play{
+    pointer-events:auto;
+    border:none;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:15px;
+    color:#2a0838;
+    padding:14px 30px;border-radius:999px;
+    background:linear-gradient(135deg,#ffd1f5,#f3a6ff 45%,#c77dff);
+    box-shadow:0 10px 34px rgba(190,70,255,.5), inset 0 1px 0 rgba(255,255,255,.6);
+    display:inline-flex;align-items:center;gap:9px;
+    transition:transform .15s ease, box-shadow .15s ease, filter .3s;
+    animation:breathe 2.6s ease-in-out infinite;
+  }
+  #play:active{transform:scale(.95)}
+  #play.on{
+    background:linear-gradient(135deg,#e9c6ff,#b98cff);
+    animation:none;color:#25062f;
+  }
+  @keyframes breathe{
+    0%,100%{box-shadow:0 10px 34px rgba(190,70,255,.45), inset 0 1px 0 rgba(255,255,255,.6)}
+    50%{box-shadow:0 10px 46px rgba(255,110,235,.75), inset 0 1px 0 rgba(255,255,255,.7)}
+  }
+  .dot{width:11px;height:11px;border-radius:50%;background:#3a0a4d;box-shadow:0 0 0 0 rgba(58,10,77,.5)}
+  #play.on .dot{background:#3a0a4d;animation:pulse 1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(58,10,77,.55)}70%{box-shadow:0 0 0 9px rgba(58,10,77,0)}100%{box-shadow:0 0 0 0 rgba(58,10,77,0)}}
+  .hint{font-size:11.5px;color:#e7b8ff;opacity:.7;margin-top:-6px}
+  .fade{animation:fadein 1.2s ease both}
+  @keyframes fadein{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+</div>
+<div id="ui">
+  <div class="top fade">
+    <div class="kicker">Dia 12 &middot; A nossa música</div>
+    <h1>Aliança</h1>
+    <div class="sub">a trilha sonora da gente, denguinho</div>
+  </div>
+
+  <div class="center fade">
+    <div class="verse" id="verse"></div>
+    <div class="joke" id="joke">(toca a tela que a música vira luz &mdash; e sim, você já sabe cantar essa de cor)</div>
+  </div>
+
+  <div class="bottom fade">
+    <button id="play"><span class="dot"></span><span id="playtxt">aperta o play, denguinho</span></button>
+    <div class="hint" id="hint">com fone fica ainda mais bonito &#9835;</div>
+    <div class="days">faltam <b id="dtxt">9 dias</b> pro seu aniversário</div>
+    <div class="count" id="count">
+      <div class="cell"><b id="d">0</b><span>dias</span></div>
+      <div class="cell"><b id="h">0</b><span>horas</span></div>
+      <div class="cell"><b id="m">0</b><span>min</span></div>
+      <div class="cell"><b id="s">0</b><span>seg</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var canvas=document.getElementById("c"), ctx=canvas.getContext("2d");
+  var W=0,H=0,DPR=1;
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1, 2);
+    W=window.innerWidth; H=window.innerHeight;
+    canvas.width=Math.floor(W*DPR); canvas.height=Math.floor(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  resize();
+  window.addEventListener("resize",resize);
+  window.addEventListener("orientationchange",function(){setTimeout(resize,200)});
+
+  var small = Math.min(W,H) < 500;
+
+  /* ---------- Background stars / floating notes ---------- */
+  var NOTE_N = small?14:26;
+  var notes=[];
+  for(var i=0;i<NOTE_N;i++){
+    notes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,
+      s:.15+Math.random()*.5,ph:Math.random()*6.28,hue:270+Math.random()*60});
+  }
+
+  /* ---------- Ripples from touch ---------- */
+  var ripples=[];
+  function addRipple(x,y){
+    if(ripples.length>18) ripples.shift();
+    ripples.push({x:x,y:y,r:0,max:Math.max(W,H)*.55,a:1,hue:280+Math.random()*70});
+  }
+
+  /* ---------- Web Audio ambient pad ---------- */
+  var actx=null, analyser=null, freqData=null, master=null;
+  var playing=false, lfoTimer=null;
+  var chordVoices=[];
+
+  function buildAudio(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return false;
+    actx=new AC();
+    master=actx.createGain();
+    master.gain.value=0.0001;
+    var comp=actx.createDynamicsCompressor();
+    master.connect(comp);
+    analyser=actx.createAnalyser();
+    analyser.fftSize=256; analyser.smoothingTimeConstant=.82;
+    freqData=new Uint8Array(analyser.frequencyBinCount);
+    comp.connect(analyser);
+    analyser.connect(actx.destination);
+
+    // gentle warm chord (not the real song) — a wistful, loving pad
+    var freqs=[164.81,220.00,261.63,329.63]; // E3 A3 C4 E4 — warm minor-ish glow
+    chordVoices=[];
+    for(var i=0;i<freqs.length;i++){
+      var o=actx.createOscillator();
+      o.type = i%2? "triangle":"sine";
+      o.frequency.value=freqs[i];
+      var g=actx.createGain();
+      g.gain.value=0.16/(i*0.35+1);
+      // slow detune vibrato via second osc as LFO
+      var lfo=actx.createOscillator(); lfo.frequency.value=0.12+i*0.05;
+      var lfoG=actx.createGain(); lfoG.gain.value=1.5+i;
+      lfo.connect(lfoG); lfoG.connect(o.detune);
+      o.connect(g); g.connect(master);
+      o.start(); lfo.start();
+      chordVoices.push({o:o,g:g});
+    }
+    return true;
+  }
+
+  // soft arpeggio "sparkles" to give the visualizer rhythm
+  var noteSeq=[523.25,659.25,783.99,659.25,587.33,493.88,587.33,783.99];
+  var seqIdx=0;
+  function pluck(){
+    if(!actx||!playing) return;
+    var f=noteSeq[seqIdx%noteSeq.length]; seqIdx++;
+    var o=actx.createOscillator(); o.type="sine"; o.frequency.value=f;
+    var g=actx.createGain();
+    var t=actx.currentTime;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.10,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t+1.0);
+  }
+
+  function startAudio(){
+    if(!actx){ if(!buildAudio()) return false; }
+    if(actx.state==="suspended") actx.resume();
+    var t=actx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value,t);
+    master.gain.linearRampToValueAtTime(0.9,t+1.4);
+    playing=true;
+    if(!lfoTimer) lfoTimer=setInterval(pluck,620);
+    return true;
+  }
+  function stopAudio(){
+    if(!actx) return;
+    var t=actx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value,t);
+    master.gain.linearRampToValueAtTime(0.0001,t+0.6);
+    playing=false;
+    clearInterval(lfoTimer); lfoTimer=null;
+  }
+
+  var btn=document.getElementById("play"), ptxt=document.getElementById("playtxt"), hint=document.getElementById("hint");
+  btn.addEventListener("click",function(){
+    if(!playing){
+      if(startAudio()){
+        btn.classList.add("on");
+        ptxt.textContent="tá tocando pra você ♥";
+        hint.textContent="agora encosta na tela e vê a música brilhar";
+      } else {
+        ptxt.textContent="seu navegador não deixou o som ☹";
+      }
+    } else {
+      stopAudio();
+      btn.classList.remove("on");
+      ptxt.textContent="aperta o play, denguinho";
+      hint.textContent="com fone fica ainda mais bonito ♫";
+    }
+  });
+
+  /* ---------- Pointer / touch ---------- */
+  var pointer={x:W/2,y:H/2,active:false};
+  function toXY(e){
+    var t = e.touches && e.touches[0] ? e.touches[0] : e;
+    return {x:t.clientX, y:t.clientY};
+  }
+  function down(e){ var p=toXY(e); pointer.x=p.x;pointer.y=p.y;pointer.active=true; addRipple(p.x,p.y); pluck(); }
+  function move(e){ var p=toXY(e); pointer.x=p.x;pointer.y=p.y; if(pointer.active && Math.random()<0.25) addRipple(p.x,p.y); }
+  function up(){ pointer.active=false; }
+  var st=document.getElementById("stage");
+  st.addEventListener("touchstart",function(e){e.preventDefault();down(e)},{passive:false});
+  st.addEventListener("touchmove",function(e){e.preventDefault();move(e)},{passive:false});
+  st.addEventListener("touchend",up);
+  st.addEventListener("mousedown",down);
+  st.addEventListener("mousemove",function(e){ if(e.buttons) move(e); });
+  window.addEventListener("mouseup",up);
+
+  /* ---------- Verses rotation ---------- */
+  var verses=[
+    "Tem música que a gente escuta.<br>E tem a nossa — que a gente sente.",
+    "\"Aliança\" não é só canção:<br>é a promessa que eu faço todo dia.",
+    "Cada acorde me lembra que<br>o meu lugar no mundo é do seu lado.",
+    "Você é o refrão que eu nunca canso<br>de repetir, princesa.",
+    "Aliança é isso: dois virando um,<br>sem perder o dengo de cada um."
+  ];
+  var vEl=document.getElementById("verse"), vi=0;
+  function showVerse(){ vEl.innerHTML=verses[vi%verses.length]; vi++; }
+  showVerse();
+  vEl.style.opacity=1;
+  setInterval(function(){
+    vEl.style.opacity=0;
+    setTimeout(function(){ showVerse(); vEl.style.opacity=1; },800);
+  },5200);
+
+  /* ---------- Countdown ---------- */
+  var target=new Date(2026,6,21,0,0,0).getTime(); // 21/07/2026 00:00 local
+  var eD=document.getElementById("d"),eH=document.getElementById("h"),eM=document.getElementById("m"),eS=document.getElementById("s"),dtxt=document.getElementById("dtxt");
+  function pad(n){return n<10?"0"+n:""+n;}
+  function tick(){
+    var diff=target-Date.now();
+    if(diff<0) diff=0;
+    var s=Math.floor(diff/1000);
+    var d=Math.floor(s/86400); s-=d*86400;
+    var h=Math.floor(s/3600); s-=h*3600;
+    var m=Math.floor(s/60); s-=m*60;
+    eD.textContent=d; eH.textContent=pad(h); eM.textContent=pad(m); eS.textContent=pad(s);
+    dtxt.textContent = d===1? "1 dia" : d+" dias";
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---------- Visualizer render ---------- */
+  var BARS = small?40:64;
+  var barEnergy=new Float32Array(BARS);
+  var t0=performance.now();
+
+  function draw(now){
+    var t=(now-t0)/1000;
+    // background gradient
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#1c0430");
+    g.addColorStop(.55,"#2a063f");
+    g.addColorStop(1,"#12021d");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    // subtle radial glow following pointer
+    var rg=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,Math.max(W,H)*.5);
+    rg.addColorStop(0,"rgba(200,110,255,0.10)");
+    rg.addColorStop(1,"rgba(200,110,255,0)");
+    ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+
+    // floating notes
+    for(var i=0;i<notes.length;i++){
+      var n=notes[i];
+      n.y-=n.s; n.x+=Math.sin(t*0.6+n.ph)*0.25;
+      if(n.y< -6){ n.y=H+6; n.x=Math.random()*W; }
+      var tw=0.5+0.5*Math.sin(t*2+n.ph);
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r*(0.7+tw*0.6),0,6.283);
+      ctx.fillStyle="hsla("+n.hue+",90%,80%,"+(0.15+tw*0.35)+")";
+      ctx.fill();
+    }
+
+    // audio data
+    var haveAudio = playing && analyser;
+    if(haveAudio) analyser.getByteFrequencyData(freqData);
+
+    // --- circular visualizer around center-bottom
+    var cx=W/2, cy=H*0.5;
+    var baseR=Math.min(W,H)*0.20;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.lineCap="round";
+    for(var b=0;b<BARS;b++){
+      var val;
+      if(haveAudio){
+        var idx=Math.floor(b/BARS*freqData.length*0.7);
+        val=freqData[idx]/255;
+      } else {
+        // idle gentle pulse
+        val=0.18+0.14*Math.sin(t*1.6+b*0.35)+0.06*Math.sin(t*3.1+b);
+        if(val<0)val=0;
+      }
+      // pointer influence: bars near pointer angle swell
+      var ang=(b/BARS)*Math.PI*2 - Math.PI/2;
+      barEnergy[b]+=(val-barEnergy[b])*0.35;
+      var len=baseR*0.30 + barEnergy[b]*baseR*1.15;
+      var x1=Math.cos(ang)*baseR, y1=Math.sin(ang)*baseR;
+      var x2=Math.cos(ang)*(baseR+len), y2=Math.sin(ang)*(baseR+len);
+      var hue=270 + (b/BARS)*90 + Math.sin(t*0.5)*20;
+      ctx.strokeStyle="hsla("+hue+",95%,"+(60+barEnergy[b]*25)+"%,0.9)";
+      ctx.lineWidth=small?3.2:4.2;
+      ctx.shadowBlur=14; ctx.shadowColor="hsla("+hue+",95%,65%,0.9)";
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+    ctx.shadowBlur=0;
+    // inner ring / heart core
+    var pulse = haveAudio ? (freqData[2]/255) : (0.5+0.5*Math.sin(t*1.8));
+    var coreR=baseR*0.62*(0.9+pulse*0.18);
+    ctx.beginPath(); ctx.arc(0,0,coreR,0,6.283);
+    ctx.strokeStyle="rgba(255,180,240,"+(0.25+pulse*0.4)+")"; ctx.lineWidth=1.5; ctx.stroke();
+    // heart in the middle
+    drawHeart(ctx,0,0, baseR*0.16*(1+pulse*0.15), "rgba(255,150,230,"+(0.55+pulse*0.4)+")");
+    ctx.restore();
+
+    // ripples
+    for(var r=ripples.length-1;r>=0;r--){
+      var rp=ripples[r];
+      rp.r+=Math.max(W,H)*0.010; rp.a-=0.016;
+      if(rp.a<=0 || rp.r>rp.max){ ripples.splice(r,1); continue; }
+      ctx.beginPath(); ctx.arc(rp.x,rp.y,rp.r,0,6.283);
+      ctx.strokeStyle="hsla("+rp.hue+",95%,72%,"+rp.a+")";
+      ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(rp.x,rp.y,rp.r*0.6,0,6.283);
+      ctx.strokeStyle="hsla("+rp.hue+",95%,80%,"+(rp.a*0.5)+")";
+      ctx.lineWidth=1; ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  function drawHeart(c,x,y,s,fill){
+    c.save(); c.translate(x,y); c.scale(s,s);
+    c.beginPath();
+    c.moveTo(0,0.3);
+    c.bezierCurveTo(0,-0.3,-1,-0.3,-1,0.35);
+    c.bezierCurveTo(-1,0.8,-0.3,1.1,0,1.4);
+    c.bezierCurveTo(0.3,1.1,1,0.8,1,0.35);
+    c.bezierCurveTo(1,-0.3,0,-0.3,0,0.3);
+    c.closePath();
+    c.fillStyle=fill; c.shadowBlur=18; c.shadowColor="rgba(255,120,220,.8)"; c.fill();
+    c.restore();
+  }
+
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

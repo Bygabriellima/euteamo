@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5c8a">
+<title>11/07 — Cartas de amor</title>
+<style>
+  :root{
+    --rosa:#ff5c8a;
+    --rosa-forte:#ff2f6e;
+    --rosa-claro:#ffd0de;
+    --papel:#fffaf0;
+    --tinta:#5b4636;
+    --tinta-suave:#8a7563;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    min-height:100%;
+    background:radial-gradient(ellipse at 50% 0%, #ffd9e4 0%, #ffb7cd 38%, #ff85a9 100%);
+    background-attachment:fixed;
+    font-family:"Georgia","Times New Roman",serif;
+    color:var(--tinta);
+    overflow-x:hidden;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+  #fundo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;}
+  .wrap{
+    position:relative;z-index:2;
+    width:100%;max-width:600px;margin:0 auto;
+    padding:clamp(24px,7vw,52px) clamp(16px,5vw,32px)
+            calc(70px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  .topo{color:#fff;text-shadow:0 2px 18px rgba(200,20,70,.35);}
+  .topo .dia{font-size:.72rem;letter-spacing:.36em;text-transform:uppercase;opacity:.95;}
+  .topo h1{
+    font-size:clamp(1.9rem,8.5vw,3.2rem);font-weight:normal;font-style:italic;
+    margin:8px 0 4px;line-height:1.05;
+  }
+  .topo .conta{
+    display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:center;
+    margin-top:12px;padding:8px 18px;border-radius:40px;
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    font-size:.92rem;color:#fff;
+  }
+  .topo .conta b{font-size:1.45rem;font-variant-numeric:tabular-nums;}
+
+  /* ===== palco do envelope ===== */
+  .palco{
+    position:relative;
+    width:min(320px,78vw);
+    aspect-ratio:3/2;
+    margin:clamp(26px,7vh,54px) auto 0;
+    cursor:pointer;
+    perspective:1400px;
+    transition:transform .6s ease, margin .6s ease, opacity .6s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .palco.aberto{transform:scale(.82);margin-top:clamp(14px,3vh,26px);margin-bottom:-6%;}
+  .envelope{position:absolute;inset:0;transform-style:preserve-3d;}
+  .env-corpo{
+    position:absolute;inset:0;
+    background:linear-gradient(150deg,#ffe3ec,#ffc2d6);
+    border-radius:12px;
+    box-shadow:0 22px 50px rgba(180,20,70,.35), inset 0 0 0 1px rgba(255,255,255,.4);
+    overflow:hidden;
+  }
+  .env-corpo:before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(135deg,transparent 49.6%,rgba(255,120,160,.5) 50%) left/50% 100% no-repeat,
+      linear-gradient(-135deg,transparent 49.6%,rgba(255,120,160,.5) 50%) right/50% 100% no-repeat;
+  }
+  .env-corpo:after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:66%;
+    background:linear-gradient(180deg,#ffd0de,#ffbcd0);
+    clip-path:polygon(0 100%,50% 22%,100% 100%);
+    border-top:1px solid rgba(255,255,255,.4);
+  }
+  /* folha saindo de dentro (só efeito visual dentro do envelope) */
+  .previa{
+    position:absolute;left:12%;right:12%;top:14%;height:60%;
+    background:linear-gradient(180deg,#fffdf7,#fff2e2);
+    border-radius:5px;box-shadow:0 6px 14px rgba(120,50,30,.18);
+    transform:translateY(30%) scaleY(.2);transform-origin:bottom center;opacity:0;
+    transition:transform .6s cubic-bezier(.2,.7,.2,1) .25s, opacity .4s .25s;
+    z-index:3;
+  }
+  .palco.aberto .previa{transform:translateY(-42%) scaleY(1);opacity:1;}
+  .aba{
+    position:absolute;left:0;right:0;top:0;height:66%;
+    background:linear-gradient(180deg,#ffb0c8,#ff8fb0);
+    clip-path:polygon(0 0,100% 0,50% 82%);
+    transform-origin:top center;
+    transition:transform .6s cubic-bezier(.5,-0.2,.3,1.2);
+    z-index:5;box-shadow:0 4px 10px rgba(180,20,70,.15);
+  }
+  .palco.aberto .aba{transform:rotateX(178deg);z-index:1;}
+  .selo{
+    position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+    width:50px;height:50px;border-radius:50%;
+    background:radial-gradient(circle at 38% 35%,#ff6d92,var(--rosa-forte));
+    box-shadow:0 4px 10px rgba(150,10,50,.45), inset 0 0 0 3px rgba(255,255,255,.25);
+    z-index:6;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:1.35rem;transition:opacity .3s, transform .4s;
+  }
+  .palco.aberto .selo{opacity:0;transform:translate(-50%,-50%) scale(.4);}
+  .toque-dica{
+    margin-top:18px;font-size:.85rem;color:#fff;letter-spacing:.06em;
+    text-shadow:0 1px 6px rgba(180,20,60,.4);
+    animation:balanca 2.4s ease-in-out infinite;transition:opacity .4s;
+  }
+  @keyframes balanca{0%,100%{transform:translateY(0);opacity:.85;}50%{transform:translateY(5px);opacity:1;}}
+
+  /* ===== carta (bloco em fluxo normal — nunca sobrepõe) ===== */
+  .reveal{
+    display:grid;grid-template-rows:0fr;opacity:0;
+    transition:grid-template-rows .8s cubic-bezier(.2,.7,.2,1), opacity .6s ease;
+    max-width:520px;margin:6px auto 0;
+  }
+  .reveal.on{grid-template-rows:1fr;opacity:1;}
+  .reveal .inner{overflow:hidden;min-height:0;}
+  .carta{
+    background:
+      repeating-linear-gradient(180deg,transparent 0 30px,rgba(180,120,90,.10) 30px 31px),
+      linear-gradient(180deg,var(--papel),#fff7e9);
+    background-color:var(--papel);
+    border-radius:10px;
+    padding:clamp(20px,5vw,30px) clamp(18px,5vw,28px) clamp(24px,6vw,32px);
+    text-align:left;color:var(--tinta);
+    box-shadow:0 18px 40px rgba(120,50,30,.35);
+    transform:rotate(-.4deg);
+  }
+  .carta h2{
+    font-size:clamp(1.1rem,4.6vw,1.35rem);font-weight:normal;font-style:italic;
+    color:var(--rosa-forte);margin-bottom:12px;
+  }
+  .carta .linha{
+    font-size:clamp(.98rem,4vw,1.05rem);line-height:1.75;min-height:1.75em;white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .carta .cursor{
+    display:inline-block;width:2px;height:1.05em;background:var(--rosa-forte);
+    margin-left:1px;vertical-align:-2px;animation:pisca .8s step-end infinite;
+  }
+  @keyframes pisca{50%{opacity:0;}}
+  .carta .ass{margin-top:16px;text-align:right;font-style:italic;color:var(--tinta-suave);transition:opacity .6s;}
+
+  .depois{
+    margin:26px auto 0;max-width:460px;
+    color:#fff;text-shadow:0 1px 10px rgba(180,20,60,.35);
+    opacity:0;transition:opacity 1s ease;
+  }
+  .depois.on{opacity:1;}
+  .depois .vira{
+    display:inline-block;margin-top:8px;font-style:italic;
+    font-size:clamp(1.05rem,4.4vw,1.3rem);animation:pulsar 3s ease-in-out infinite;
+  }
+  @keyframes pulsar{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+  .depois .mini{font-size:.82rem;opacity:.9;margin-top:14px;letter-spacing:.04em;line-height:1.5;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+  }
+</style>
+</head>
+<body>
+<canvas id="fundo"></canvas>
+<div class="wrap">
+  <div class="topo">
+    <div class="dia">11 de julho &middot; primeiro degrau</div>
+    <h1>Cartas de amor</h1>
+    <div class="conta">faltam <b id="dias">10</b> <span id="rot">dias pro seu aniversário</span></div>
+  </div>
+
+  <div class="palco" id="palco" role="button" tabindex="0" aria-label="Abrir a carta">
+    <div class="envelope">
+      <div class="env-corpo"></div>
+      <div class="previa"></div>
+      <div class="aba"></div>
+      <div class="selo">&#10084;</div>
+    </div>
+  </div>
+  <p class="toque-dica" id="dica">toque no envelope, princesa &#10022;</p>
+
+  <div class="reveal" id="reveal">
+    <div class="inner">
+      <div class="carta" aria-live="polite">
+        <h2>Pra você, meu denguinho</h2>
+        <div class="linha" id="texto"></div>
+        <div class="ass" id="ass" style="opacity:0">&mdash; seu, todos os dias &#10084;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="depois" id="depois">
+    <p class="vira">vira a página amanhã &#10022;</p>
+    <p class="mini">tem mais um degrau te esperando &mdash; e mais nove depois dele</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  /* ===== contador ===== */
+  var alvo=new Date(2026,6,21,0,0,0,0);
+  function atualizaContador(){
+    var diff=alvo-new Date();
+    var dias=Math.max(0,Math.ceil(diff/86400000));
+    var el=document.getElementById("dias");
+    var rot=document.getElementById("rot");
+    if(diff<=0){el.textContent="0";rot.textContent="é HOJE, rainha ❤";return;}
+    el.textContent=dias;
+    rot.textContent = dias===1 ? "dia pro seu aniversário" : "dias pro seu aniversário";
+  }
+  atualizaContador();
+  setInterval(atualizaContador,1000);
+
+  /* ===== abrir envelope + typewriter ===== */
+  var palco=document.getElementById("palco");
+  var reveal=document.getElementById("reveal");
+  var texto=document.getElementById("texto");
+  var ass=document.getElementById("ass");
+  var depois=document.getElementById("depois");
+  var dica=document.getElementById("dica");
+  var aberto=false;
+
+  var carta=
+"Hoje faltam dez dias pro seu aniversário, e eu resolvi que cada um deles vai chegar até você em forma de carinho.\n\n"+
+"Comecei pelas palavras porque é assim que eu te enxergo: aquele seu cabelo que eu podia ficar horas mexendo, o seu denguinho que amolece qualquer dia ruim, os seus carinhos que valem mais que qualquer presente de loja.\n\n"+
+"Prometo que nesses dez dias a gente ainda vai sair pra comer besteira, dividir um lanche e, claro, aparecer na pizzaria do Jadeilson — nosso cantinho oficial do mundo.\n\n"+
+"É só o primeiro degrau. Sobe comigo?";
+
+  var i=0, cur=null;
+  function typewriter(){
+    if(reduce){ texto.textContent=carta; termina(); return; }
+    if(i<carta.length){
+      texto.textContent=carta.slice(0,i+1);
+      i++;
+      var c=carta[i-1];
+      var delay = (c==="." || c==="\n") ? 240 : (c==="," ? 140 : 24+Math.random()*22);
+      setTimeout(typewriter,delay);
+    }else{
+      termina();
+    }
+  }
+  function termina(){
+    if(cur&&cur.parentNode){cur.parentNode.removeChild(cur);cur=null;}
+    ass.style.opacity="1";
+    setTimeout(function(){depois.classList.add("on");},600);
+  }
+
+  function abrir(){
+    if(aberto) return;
+    aberto=true;
+    palco.classList.add("aberto");
+    dica.style.opacity="0";
+    reveal.classList.add("on");
+    if(!reduce){
+      cur=document.createElement("span");
+      cur.className="cursor";
+      texto.after(cur);
+    }
+    setTimeout(function(){ typewriter(); }, reduce?200:1200);
+  }
+  palco.addEventListener("click",abrir);
+  palco.addEventListener("touchstart",function(e){e.preventDefault();abrir();},{passive:false});
+  palco.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});
+
+  /* ===== fundo: envelopes flutuantes + corações de papel ===== */
+  var canvas=document.getElementById("fundo");
+  var ctx=canvas.getContext("2d");
+  var DPR=Math.min(window.devicePixelRatio||1,2);
+  var W,H;
+  function resize(){
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);
+    canvas.style.width=W+"px";canvas.style.height=H+"px";
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    build();
+  }
+
+  var floaters=[], hearts=[];
+  function build(){
+    var nf = W<700?6:11;
+    var nh = W<700?12:22;
+    floaters=[];hearts=[];
+    for(var i=0;i<nf;i++){
+      floaters.push({x:Math.random()*W,y:Math.random()*H,s:18+Math.random()*26,
+        depth:Math.random()*0.7+0.3,rot:(Math.random()-0.5)*0.5,vy:(Math.random()*0.15+0.05)});
+    }
+    for(var j=0;j<nh;j++) hearts.push(newHeart(true));
+  }
+  function newHeart(spread){
+    return {x:Math.random()*W,y:spread?Math.random()*H:-20,s:8+Math.random()*12,
+      depth:Math.random()*0.7+0.3,vy:0.4+Math.random()*0.7,
+      sway:Math.random()*Math.PI*2,sways:0.01+Math.random()*0.02,
+      rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.02,
+      hue:Math.random()<0.5?"#ff6d92":"#ffb0c8"};
+  }
+
+  var pointer={x:0,y:0,tx:0,ty:0};
+  function setP(x,y){pointer.tx=x;pointer.ty=y;}
+  window.addEventListener("mousemove",function(e){setP(e.clientX,e.clientY);});
+  window.addEventListener("touchmove",function(e){var t=e.touches[0];if(t)setP(t.clientX,t.clientY);},{passive:true});
+
+  function drawEnvelope(f,ox,oy){
+    var s=f.s;
+    ctx.save();ctx.translate(f.x+ox,f.y+oy);ctx.rotate(f.rot);
+    ctx.globalAlpha=0.16+f.depth*0.26;
+    ctx.fillStyle="#fff";ctx.strokeStyle="rgba(255,80,120,.5)";ctx.lineWidth=1;
+    ctx.fillRect(-s/2,-s*0.35,s,s*0.7);ctx.strokeRect(-s/2,-s*0.35,s,s*0.7);
+    ctx.beginPath();ctx.moveTo(-s/2,-s*0.35);ctx.lineTo(0,s*0.05);ctx.lineTo(s/2,-s*0.35);ctx.stroke();
+    ctx.restore();
+  }
+  function drawHeart(h,ox,oy){
+    var s=h.s;
+    ctx.save();ctx.translate(h.x+ox,h.y+oy);ctx.rotate(h.rot);
+    ctx.globalAlpha=0.32+h.depth*0.4;ctx.fillStyle=h.hue;
+    ctx.beginPath();var k=s/16;
+    for(var t=0;t<Math.PI*2;t+=0.28){
+      var x=16*Math.pow(Math.sin(t),3);
+      var y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+      if(t===0)ctx.moveTo(x*k,y*k);else ctx.lineTo(x*k,y*k);
+    }
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    pointer.x+=(pointer.tx-pointer.x)*0.05;
+    pointer.y+=(pointer.ty-pointer.y)*0.05;
+    var pox=(pointer.x-W/2)/W, poy=(pointer.y-H/2)/H;
+    for(var i=0;i<floaters.length;i++){
+      var f=floaters[i];f.y-=f.vy*f.depth;f.rot+=0.0006;
+      if(f.y<-40){f.y=H+40;f.x=Math.random()*W;}
+      drawEnvelope(f,-pox*60*f.depth,-poy*60*f.depth);
+    }
+    for(var j=0;j<hearts.length;j++){
+      var h=hearts[j];h.y+=h.vy*(0.6+h.depth);h.sway+=h.sways;
+      h.x+=Math.sin(h.sway)*0.6;h.rot+=h.vr;
+      if(h.y>H+30) hearts[j]=newHeart(false);
+      drawHeart(h,pox*40*h.depth,poy*20*h.depth);
+    }
+    requestAnimationFrame(loop);
+  }
+  function loopOnce(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<floaters.length;i++)drawEnvelope(floaters[i],0,0);
+    for(var j=0;j<hearts.length;j++)drawHeart(hearts[j],0,0);
+  }
+
+  window.addEventListener("resize",resize);
+  resize();
+  pointer.x=W/2;pointer.y=H/2;
+  if(!reduce) requestAnimationFrame(loop); else loopOnce();
+})();
+</script>
+</body>
+</html>
